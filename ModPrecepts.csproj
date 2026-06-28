@@ -1,0 +1,98 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+    <!-- 在 .csproj 同级目录下创建 Local.props 手动指定自己的 RW 路径 -->
+    <!--
+    Local.props:
+      <Project>
+        <PropertyGroup>
+          <RimWorldPath>path\to\rimworld</RimWorldPath>
+        </PropertyGroup>
+      </Project>
+    -->
+    <Import Project="Local.props" Condition="Exists('Local.props')"/>
+    <!-- 使用 Directory.Build.props 也行，内容跟上面的一样 -->
+
+    <!-- 如果没有，查找环境变量 RIMWORLD_DIR -->
+    <PropertyGroup Condition=" '$(RimWorldPath)' == '' ">
+        <RimWorldPath>$(RIMWORLD_DIR)</RimWorldPath>
+    </PropertyGroup>
+
+    <PropertyGroup>
+        <IsWindows>false</IsWindows>
+        <IsLinux>false</IsLinux>
+        <IsOSX>false</IsOSX>
+        <IsWindows Condition="$([System.OperatingSystem]::IsWindows())">true</IsWindows>
+        <IsLinux Condition="$([System.OperatingSystem]::IsLinux())">true</IsLinux>
+        <IsOSX Condition="$([System.OperatingSystem]::IsMacOS())">true</IsOSX>
+    </PropertyGroup>
+
+    <!-- 全平台兜底 -->
+    <!-- https://learn.microsoft.com/zh-cn/visualstudio/msbuild/property-functions?view=vs-2022 -->
+    <!-- Windows -->
+    <PropertyGroup Condition="'$(IsWindows)' == 'true'">
+        <!-- 只能检测 Steam 安装所在盘的游戏，如果游戏安装在非 Steam 盘下，失效 -->
+        <RegSteamPath>$(registry:HKEY_CURRENT_USER\Software\Valve\Steam@SteamPath)\steamapps</RegSteamPath>
+
+        <SteamLibraryPath Condition="'$(SteamLibraryPath)' == '' and Exists('$(RegSteamPath)/common/RimWorld')">$(RegSteamPath)</SteamLibraryPath>
+
+        <SteamLibraryPath Condition="'$(SteamLibraryPath)' == ''">C:/Program Files (x86)/Steam/steamapps</SteamLibraryPath>
+
+        <RimWorldPath Condition="'$(RimWorldPath)' == ''">$(SteamLibraryPath)/common/RimWorld</RimWorldPath>
+        <RimWorldManagedPath>$(RimWorldPath)/RimWorldWin64_Data/Managed</RimWorldManagedPath>
+    </PropertyGroup>
+
+    <!-- Linux -->
+    <PropertyGroup Condition="'$(IsLinux)' == 'true'">
+        <RimWorldPath Condition="'$(RimWorldPath)' == ''">$(HOME)/.local/share/Steam/steamapps/common/RimWorld</RimWorldPath>
+        <RimWorldManagedPath>$(RimWorldPath)/RimWorldLinux_Data/Managed</RimWorldManagedPath>
+    </PropertyGroup>
+
+    <!-- MacOS -->
+    <PropertyGroup Condition="'$(IsOSX)' == 'true'">
+        <RimWorldPath Condition="'$(RimWorldPath)' == ''">$(HOME)/Library/Application Support/Steam/steamapps/common/RimWorld</RimWorldPath>
+        <RimWorldManagedPath>$(RimWorldPath)/Contents/Resources/Data/Managed</RimWorldManagedPath>
+    </PropertyGroup>
+
+    <PropertyGroup>
+        <RimWorldVersionFile>$(RimWorldPath)/Version.txt</RimWorldVersionFile>
+    </PropertyGroup>
+
+    <PropertyGroup Condition="Exists('$(RimWorldVersionFile)')">
+        <RawVersionContent>$([System.IO.File]::ReadAllText('$(RimWorldVersionFile)'))</RawVersionContent>
+        <RimWorldVersion>$([System.Text.RegularExpressions.Regex]::Match($(RawVersionContent), '^\d+\.\d+'))</RimWorldVersion>
+    </PropertyGroup>
+    <!-- 兜底 -->
+    <PropertyGroup Condition=" '$(RimWorldVersion)' == '' ">
+        <RimWorldVersion>1.6</RimWorldVersion>
+    </PropertyGroup>
+
+    <PropertyGroup>
+        <TargetFramework>net48</TargetFramework>
+        <OutputType>Library</OutputType>
+        <RootNamespace>ModPrecepts</RootNamespace>
+        <AssemblyName>ModPrecepts</AssemblyName>
+        <LangVersion>10</LangVersion>
+        <PlatformTarget>x64</PlatformTarget>
+        <Deterministic>false</Deterministic>
+
+        <GenerateDependencyFile>false</GenerateDependencyFile>
+        <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+        <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+    </PropertyGroup>
+
+    <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+        <OutputPath>$(RimWorldPath)/Mods/$(AssemblyName)/$(RimWorldVersion)/Assemblies</OutputPath>
+    </PropertyGroup>
+    <PropertyGroup Condition=" '$(Configuration)' == 'Release' ">
+        <OutputPath>$(RimWorldPath)/Mods/$(AssemblyName)/$(RimWorldVersion)/Assemblies</OutputPath>
+        <DebugType>none</DebugType>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <Reference Include="$(RimWorldManagedPath)/Assembly-CSharp.dll" Private="False"/>
+        <Reference Include="$(RimWorldManagedPath)/Unity*" Private="False"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Lib.Harmony.Ref" Version="2.4.1"/>
+    </ItemGroup>
+</Project>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <IssueDef MayRequire="Ludeon.RimWorld.Ideology">
+    <defName>NaturalMediumLinking</defName>
+    <label>自然灵媒</label>
+    <iconPath>UI/Memes/TreeConnection</iconPath>
+  </IssueDef>
+
+  <!-- 具体 Patch 在 MeditationFocusDefPatches.cs -->
+  <PreceptDef MayRequire="Ludeon.RimWorld.Ideology">
+    <defName>NaturalMediumLinking</defName>
+    <label>全员</label>
+    <description>全体成员解锁灵媒自然。</description>
+    <issue>NaturalMediumLinking</issue>
+
+    <impact>Medium</impact>
+  </PreceptDef>
+</Defs>

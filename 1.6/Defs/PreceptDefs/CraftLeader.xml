@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <IssueDef MayRequire="Ludeon.RimWorld.Ideology">
+    <defName>IdeoRole_CraftLeader</defName>
+    <label>工匠领袖</label>
+    <iconPath>UI/Roles/SpecialistProduction</iconPath>
+  </IssueDef>
+
+  <PreceptDef>
+    <defName>IdeoRole_CraftLeader_Enabled</defName>
+    <label>启用</label>
+    <description>工匠领袖</description>
+    <issue>IdeoRole_CraftLeader</issue>
+    
+    <roleEffects>
+      <li Class="RoleEffect_PawnStatOffset">
+        <statDef>ConstructionSpeed</statDef>
+        <modifier>0.5</modifier>
+      </li>
+      <li Class="RoleEffect_PawnStatOffset">
+        <statDef>GeneralLaborSpeed</statDef>
+        <modifier>0.5</modifier>
+      </li>
+      <li Class="RoleEffect_ProductionQualityOffset">
+        <offset>1</offset>
+      </li>
+    </roleEffects>
+
+    <grantedAbilities>
+      <li>ProductionCommand</li>
+    </grantedAbilities>
+    
+    <roleDisabledWorkTags>
+      <li>ManualDumb</li>
+      <li>Animals</li>
+      <li>Cooking</li>
+      <li>PlantWork</li>
+      <li>Mining</li>
+    </roleDisabledWorkTags>
+  </PreceptDef>
+</Defs>
