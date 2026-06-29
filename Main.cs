@@ -18,15 +18,26 @@ public class Main
 
 public static class Utilities
 {
-    public static bool IsCraftLeader(Pawn pawn)
+    public static bool IsTargetRole(Pawn pawn, out PreceptDef preceptDef)
     {
+        preceptDef = null;
+        
         if (pawn.Ideo == null) return false;
 
-        if (!pawn.Ideo.HasPrecept(ModDefOf.IdeoRole_CraftLeader_Enabled))
+        Precept_Role pawnRole = pawn.Ideo.GetRole(pawn);
+        if (pawnRole == null) return false;
+        
+        foreach (Precept precept in pawn.Ideo.PreceptsListForReading)
         {
-            return false;
+            if(!precept.def.HasModExtension<RoleAugmentExtension>()) continue;
+            
+            if (precept.def.GetModExtension<RoleAugmentExtension>().targetRoleDef == pawnRole.def)
+            {
+                preceptDef = precept.def;
+                return true;
+            }
         }
 
-        return pawn.Ideo.GetRole(pawn)?.def == PreceptDefOf.IdeoRole_Leader;
+        return false;
     }
 }

@@ -14,9 +14,7 @@ public class CraftLeaderPatches
     public static void AddAbilities(Pawn_AbilityTracker __instance, ref List<Ability> __result)
     {
         Pawn pawn = __instance.pawn;
-        if (!Utilities.IsCraftLeader(pawn)) return;
-        
-        PreceptDef precept = ModDefOf.IdeoRole_CraftLeader_Enabled;
+        if (!Utilities.IsTargetRole(pawn, out PreceptDef precept)) return;
         
         foreach (AbilityDef abilityDef in precept.grantedAbilities)
         {
@@ -28,13 +26,11 @@ public class CraftLeaderPatches
 
     [HarmonyPatch(typeof(StatExtension), nameof(StatExtension.GetStatValue))]
     [HarmonyPostfix]
-    public static void AddRoleEffects(Thing thing, StatDef stat, bool applyPostProcess, int cacheStaleAfterTicks, ref float __result)
+    public static void AddRoleEffects(Thing thing, StatDef stat, ref float __result)
     {
         if (thing is not Pawn pawn) return;
         
-        if (!Utilities.IsCraftLeader(pawn)) return;
-        
-        PreceptDef precept = ModDefOf.IdeoRole_CraftLeader_Enabled;
+        if (!Utilities.IsTargetRole(pawn, out PreceptDef precept)) return;
         
         if (precept.roleEffects.NullOrEmpty()) return;
         
@@ -44,7 +40,7 @@ public class CraftLeaderPatches
             {
                 __result += offset.modifier;
             }
-            else if(effect is RoleEffect_PawnStatFactor factor)
+            else if(effect is RoleEffect_PawnStatFactor factor && factor.statDef == stat)
             {
                 __result *= factor.modifier;
             }
@@ -53,11 +49,11 @@ public class CraftLeaderPatches
 
     [HarmonyPatch(typeof(QualityUtility), nameof(QualityUtility.GenerateQualityCreatedByPawn), new[] { typeof(Pawn), typeof(SkillDef), typeof(bool) })]
     [HarmonyPostfix]
-    public static void AddProductionQualityOffset(Pawn pawn, SkillDef relevantSkill, bool consumeInspiration, ref QualityCategory __result)
+    public static void AddProductionQualityOffset(Pawn pawn, ref QualityCategory __result)
     {
-        if (!Utilities.IsCraftLeader(pawn)) return;
+        if (!Utilities.IsTargetRole(pawn, out PreceptDef precept)) return;
         Precept_Role role = pawn.Ideo.GetRole(pawn);
-        RoleEffect roleEffect = role.def.roleEffects.FirstOrDefault(eff => eff is RoleEffect_ProductionQualityOffset);
+        RoleEffect roleEffect = precept.roleEffects.FirstOrDefault(eff => eff is RoleEffect_ProductionQualityOffset);
         
         __result = (QualityCategory)Mathf.Min((int)(__result + (byte)((RoleEffect_ProductionQualityOffset)roleEffect).offset), 6);
     }
@@ -66,8 +62,8 @@ public class CraftLeaderPatches
     [HarmonyPostfix]
     public static void AddDisabledWorkTags(Pawn __instance, ref WorkTags __result)
     {
-        if(!Utilities.IsCraftLeader(__instance)) return;
+        if(!Utilities.IsTargetRole(__instance, out PreceptDef precept)) return;
         
-        __result |= ModDefOf.IdeoRole_CraftLeader_Enabled.roleDisabledWorkTags;
+        __result |= precept.roleDisabledWorkTags;
     }
 }
