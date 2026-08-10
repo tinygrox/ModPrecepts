@@ -68,7 +68,7 @@
     <PropertyGroup>
         <TargetFramework>net48</TargetFramework>
         <OutputType>Library</OutputType>
-        <RootNamespace>ModPrecepts</RootNamespace>
+        <RootNamespace>tinygrox.RimWorldMods.ModPrecepts</RootNamespace>
         <AssemblyName>ModPrecepts</AssemblyName>
         <LangVersion>10</LangVersion>
         <PlatformTarget>x64</PlatformTarget>
