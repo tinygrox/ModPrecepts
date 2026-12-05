@@ -30,51 +30,19 @@ public class RolePatches
 
     #endregion
 
-    #region 2. RoleEffects 
-
-    // RoleEffects
-    [HarmonyPatch(typeof(StatWorker), nameof(StatWorker.FinalizeValue))]
-    [HarmonyPrefix]
-    public static void AddRoleEffects(StatWorker __instance, StatRequest req, StatDef ___stat, ref float val)
-    {
-        if (req.Thing is not Pawn pawn) return;
-        if (!Utilities.IsTargetRole(pawn, out PreceptDef precept)) return;
-
-        if (precept.roleEffects.NullOrEmpty()) return;
-
-        foreach (RoleEffect effect in precept.roleEffects)
-        {
-            if (effect is RoleEffect_PawnStatOffset offset && offset.statDef == ___stat)
-            {
-                val += offset.modifier;
-            }
-        }
-
-        foreach (RoleEffect effect in precept.roleEffects)
-        {
-            if (effect is RoleEffect_PawnStatFactor factor && factor.statDef == ___stat)
-            {
-                val *= factor.modifier;
-            }
-        }
-    }
-
-    #endregion
-
     #region 3. 品质
     
     // 建造品质修正
-    [HarmonyPatch(typeof(QualityUtility), nameof(QualityUtility.GenerateQualityCreatedByPawn),
-        new[] { typeof(Pawn), typeof(SkillDef), typeof(bool) })]
+    [HarmonyPatch(typeof(QualityUtility), nameof(QualityUtility.GenerateQualityCreatedByPawn), new[] { typeof(Pawn), typeof(SkillDef), typeof(bool) })]
     [HarmonyPostfix]
     public static void AddProductionQualityOffset(Pawn pawn, ref QualityCategory __result)
     {
         if (!Utilities.IsTargetRole(pawn, out PreceptDef precept)) return;
-        Precept_Role role = pawn.Ideo.GetRole(pawn);
-        RoleEffect roleEffect = precept.roleEffects.FirstOrDefault(eff => eff is RoleEffect_ProductionQualityOffset);
 
-        __result = (QualityCategory)Mathf.Min(
-            (int)(__result + (byte)((RoleEffect_ProductionQualityOffset)roleEffect).offset), 6);
+        RoleEffect roleEffect = precept.roleEffects?.FirstOrDefault(eff => eff is RoleEffect_ProductionQualityOffset);
+        if (roleEffect == null) return;   // 例如种植领袖没有品质效果
+
+        __result = (QualityCategory)Mathf.Min((int)__result + ((RoleEffect_ProductionQualityOffset)roleEffect).offset, 6);
     }
 
     #endregion

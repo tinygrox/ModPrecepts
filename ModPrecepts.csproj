@@ -37,21 +37,15 @@
         <SteamLibraryPath Condition="'$(SteamLibraryPath)' == ''">C:/Program Files (x86)/Steam/steamapps</SteamLibraryPath>
 
         <RimWorldPath Condition="'$(RimWorldPath)' == ''">$(SteamLibraryPath)/common/RimWorld</RimWorldPath>
-        <RimWorldManagedPath>$(RimWorldPath)/RimWorldWin64_Data/Managed</RimWorldManagedPath>
+        <RimWorldManagedPath>$(RimWorldPath)/</RimWorldManagedPath>
     </PropertyGroup>
 
     <!-- Linux -->
     <PropertyGroup Condition="'$(IsLinux)' == 'true'">
         <RimWorldPath Condition="'$(RimWorldPath)' == ''">$(HOME)/.local/share/Steam/steamapps/common/RimWorld</RimWorldPath>
-        <RimWorldManagedPath>$(RimWorldPath)/RimWorldLinux_Data/Managed</RimWorldManagedPath>
+        <RimWorldManagedPath>$(RimWorldPath)/</RimWorldManagedPath>
     </PropertyGroup>
-
-    <!-- MacOS -->
-    <PropertyGroup Condition="'$(IsOSX)' == 'true'">
-        <RimWorldPath Condition="'$(RimWorldPath)' == ''">$(HOME)/Library/Application Support/Steam/steamapps/common/RimWorld</RimWorldPath>
-        <RimWorldManagedPath>$(RimWorldPath)/Contents/Resources/Data/Managed</RimWorldManagedPath>
-    </PropertyGroup>
-
+    
     <PropertyGroup>
         <RimWorldVersionFile>$(RimWorldPath)/Version.txt</RimWorldVersionFile>
     </PropertyGroup>
@@ -66,7 +60,7 @@
     </PropertyGroup>
 
     <PropertyGroup>
-        <TargetFramework>net48</TargetFramework>
+        <TargetFramework>net10.0</TargetFramework>
         <OutputType>Library</OutputType>
         <RootNamespace>tinygrox.RimWorldMods.ModPrecepts</RootNamespace>
         <AssemblyName>ModPrecepts</AssemblyName>
@@ -93,6 +87,6 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="Lib.Harmony.Ref" Version="2.4.1"/>
+        <PackageReference Include="Lib.Harmony.Ref" Version="3.0.0-rc.10" />
     </ItemGroup>
 </Project>

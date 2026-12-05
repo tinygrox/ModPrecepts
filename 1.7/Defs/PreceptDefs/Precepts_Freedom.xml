@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <IssueDef MayRequire="Ludeon.RimWorld.Ideology">
+    <defName>Ideo_Freedom</defName>
+    <label>自由</label>
+    <iconPath>UI/Roles/SpecialistProduction</iconPath>
+  </IssueDef>
+
+  <PreceptDef>
+    <defName>Ideo_FreedomDesired</defName>
+    <issue>Ideo_Freedom</issue>
+    <label>渴望</label>
+    <description>殖民地渴望随时随地的自由自在。</description>
+    <impact>Medium</impact>
+
+    <comps>
+      <li Class="PreceptComp_SituationalThought">
+        <thought>FreedomDesired</thought>
+      </li>
+    </comps>
+  </PreceptDef>
+
+  <ThoughtDef>
+    <defName>FreedomDesired</defName>
+    <thoughtClass>Thought_Situational</thoughtClass>
+    <workerClass>tinygrox.RimWorldMods.ModPrecepts.ThoughtWorker_FreedomDesired</workerClass>
+    <doNotApplyToQuestLodgers>true</doNotApplyToQuestLodgers>
+    <stages>
+      <li>
+        <label>自由</label>
+        <description>我自由的行走于这天地！</description>
+        <baseMoodEffect>2</baseMoodEffect>
+      </li>
+      <li>
+        <label>囚笼</label>
+        <description>我受限于这牢笼之中，有形或无形</description>
+        <baseMoodEffect>-10</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+</Defs>
